@@ -138,6 +138,10 @@ const productsChartData = computed(() => {
   padding: 2rem;
 }
 
+.dashboard-view h1 {
+  color: var(--text-primary);
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -146,15 +150,15 @@ const productsChartData = computed(() => {
 }
 
 .stat-card {
-  background: white;
+  background: var(--bg-primary);
   padding: 1.5rem;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
 }
 
 .stat-card h3 {
   margin: 0 0 1rem 0;
-  color: #666;
+  color: var(--text-secondary);
   font-size: 0.9rem;
   text-transform: uppercase;
 }
@@ -162,12 +166,12 @@ const productsChartData = computed(() => {
 .stat-value {
   font-size: 2rem;
   font-weight: bold;
-  color: #007bff;
+  color: var(--accent);
   margin: 0;
 }
 
 .stat-count {
-  color: #999;
+  color: var(--text-secondary);
   margin: 0.5rem 0 0 0;
 }
 
@@ -179,11 +183,15 @@ const productsChartData = computed(() => {
 }
 
 .recent-sales {
-  background: white;
+  background: var(--bg-primary);
   padding: 1.5rem;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
   overflow-x: auto;
+}
+
+.recent-sales h2 {
+  color: var(--text-primary);
 }
 
 table {
@@ -196,16 +204,17 @@ table {
 th, td {
   padding: 0.75rem;
   text-align: left;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
 }
 
 th {
-  background: #f8f9fa;
+  background: var(--bg-secondary);
   font-weight: bold;
 }
 
 tr:hover {
-  background: #f8f9fa;
+  background: var(--bg-secondary);
 }
 
 @media (max-width: 768px) {

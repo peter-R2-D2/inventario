@@ -10,6 +10,7 @@
       <div class="sidebar-header">
         <h2>Sistema POS</h2>
         <p>{{ authStore.currentUser?.username }}</p>
+        <ThemeSwitcher />
       </div>
 
       <nav class="sidebar-nav">
@@ -29,11 +30,11 @@
           📈 Reportes
         </router-link>
         <router-link v-if="authStore.isAdmin" to="/register" class="nav-item" :class="{ active: $route.path === '/register' }" @click="closeMobile">
-          👤 Registrar Usuario
+          👥 Usuarios
         </router-link>
       </nav>
 
-      <button @click="handleLogout" class="logout-btn">
+      <button @click="handleLogout" class="logout-btn neu-button danger">
         🚪 Cerrar Sesión
       </button>
     </div>
@@ -46,6 +47,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
+import ThemeSwitcher from './ThemeSwitcher.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -76,8 +78,8 @@ const closeMobile = () => {
 .sidebar {
   width: 250px;
   height: 100vh;
-  background: #2c3e50;
-  color: white;
+  background: var(--bg-primary);
+  color: var(--text-primary);
   display: flex;
   flex-direction: column;
   position: fixed;
@@ -85,60 +87,63 @@ const closeMobile = () => {
   top: 0;
   z-index: 1000;
   transition: transform 0.3s ease;
+  padding: 1rem;
+  box-shadow: 4px 0 8px rgba(0,0,0,0.1);
 }
 
 .sidebar-header {
-  padding: 1.5rem;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding: 1rem 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .sidebar-header h2 {
   margin: 0 0 0.5rem 0;
   font-size: 1.2rem;
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 .sidebar-header p {
-  margin: 0;
-  color: #95a5a6;
+  margin: 0 0 0.75rem 0;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
 .sidebar-nav {
   flex: 1;
-  padding: 1rem 0;
+  padding: 0.5rem 0;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .nav-item {
   display: block;
-  padding: 1rem 1.5rem;
-  color: white;
+  padding: 0.75rem 1rem;
+  color: var(--text-primary);
   text-decoration: none;
-  transition: background 0.2s;
+  transition: all 0.2s;
+  font-weight: 500;
+  border-radius: 8px;
+  background: transparent;
 }
 
 .nav-item:hover {
-  background: rgba(255,255,255,0.1);
+  background: var(--bg-secondary);
+  box-shadow: 2px 2px 4px var(--shadow-dark), -2px -2px 4px var(--shadow-light);
 }
 
 .nav-item.active {
-  background: #3498db;
-  border-left: 4px solid #2980b9;
+  background: var(--accent);
+  color: white;
+  box-shadow: inset 2px 2px 4px rgba(0,0,0,0.2);
 }
 
 .logout-btn {
-  margin: 1rem;
-  padding: 0.75rem;
-  background: #e74c3c;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 1rem;
-}
-
-.logout-btn:hover {
-  background: #c0392b;
+  margin: 1rem 0 0 0;
+  width: 100%;
 }
 
 .overlay {
@@ -152,14 +157,14 @@ const closeMobile = () => {
     top: 1rem;
     right: 1rem;
     z-index: 1001;
-    background: #2c3e50;
-    color: white;
+    background: var(--bg-primary);
+    color: var(--text-primary);
     border: none;
     padding: 0.75rem 1rem;
-    border-radius: 4px;
+    border-radius: 8px;
     font-size: 1.5rem;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    box-shadow: 3px 3px 6px var(--shadow-dark), -3px -3px 6px var(--shadow-light);
     transition: opacity 0.3s ease;
   }
 
@@ -174,7 +179,7 @@ const closeMobile = () => {
     top: 1rem;
     right: 1rem;
     background: transparent;
-    color: white;
+    color: var(--text-primary);
     border: none;
     font-size: 1rem;
     cursor: pointer;

@@ -15,8 +15,10 @@
   "dependencies": {
     "@kalimahapps/vue-icons": "^1.8.1",
     "bcryptjs": "^3.0.3",
+    "bootstrap": "^5.3.8",
     "chart.js": "^4.5.1",
     "jspdf": "^4.1.0",
+    "jspdf-autotable": "^5.0.7",
     "pinia": "^3.0.3",
     "vue": "^3.5.18",
     "vue-chartjs": "^5.3.3",

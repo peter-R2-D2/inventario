@@ -20,7 +20,7 @@ import SideBar from '@/components/SideBar.vue'
   margin-left: 250px;
   width: calc(100% - 250px);
   min-height: 100vh;
-  background: #f5f5f5;
+  background: var(--bg-primary);
 }
 
 @media (max-width: 768px) {

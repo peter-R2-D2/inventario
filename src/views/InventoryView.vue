@@ -3,30 +3,63 @@
     <div class="inventory-view">
       <div class="header">
         <h1>Inventario</h1>
-        <div class="view-controls">
-          <label>Vista:</label>
-          <select v-model="inventoryStore.viewMode" @change="inventoryStore.setViewMode(inventoryStore.viewMode)">
-            <option value="grid">🟦 Grid</option>
-            <option value="list">☰ Lista</option>
-            <option value="compact">🟨 Compacto</option>
-          </select>
+        <div class="header-actions">
+          <div class="view-controls">
+            <label>Vista:</label>
+            <select v-model="inventoryStore.viewMode" @change="inventoryStore.setViewMode(inventoryStore.viewMode)">
+              <option value="grid">🟦 Grid</option>
+              <option value="list">☰ Lista</option>
+              <option value="compact">🟨 Compacto</option>
+            </select>
+          </div>
+          <button @click="openAddModal" class="btn-add">+ Agregar Producto</button>
         </div>
       </div>
-      
+
       <AlertBadge :count="inventoryStore.lowStockCount" />
 
-      <div class="add-product">
-        <h2>Agregar Producto</h2>
-        <form @submit.prevent="handleAddProduct">
-          <input v-model="newProduct.name" placeholder="Nombre" required />
-          <input v-model="newProduct.description" placeholder="Descripción" />
-          <input v-model="newProduct.price" type="number" step="0.01" placeholder="Precio" required />
-          <input v-model="newProduct.quantity" type="number" placeholder="Cantidad" required />
-          <input v-model="newProduct.minStock" type="number" placeholder="Stock mínimo" />
-          <input v-model="newProduct.image" type="url" placeholder="URL de imagen (opcional)" />
-          <button type="submit">Agregar</button>
-        </form>
-        <p v-if="error" class="error">{{ error }}</p>
+      <div v-if="showModal" class="modal fade show d-block" tabindex="-1" @click.self="closeModal">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">{{ editingProduct ? 'Editar Producto' : 'Agregar Producto' }}</h5>
+              <button type="button" class="btn-close" @click="closeModal"></button>
+            </div>
+            <form @submit.prevent="handleSubmit">
+              <div class="modal-body">
+                <div class="mb-3">
+                  <label class="form-label">Nombre</label>
+                  <input v-model="formData.name" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Descripción</label>
+                  <input v-model="formData.description" class="form-control" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Precio</label>
+                  <input v-model="formData.price" type="number" step="0.01" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Cantidad</label>
+                  <input v-model="formData.quantity" type="number" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Stock mínimo</label>
+                  <input v-model="formData.minStock" type="number" class="form-control" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">URL de imagen (opcional)</label>
+                  <input v-model="formData.image" type="url" class="form-control" />
+                </div>
+                <p v-if="error" class="alert alert-danger">{{ error }}</p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" @click="closeModal">Cancelar</button>
+                <button type="submit" class="btn btn-success">{{ editingProduct ? 'Actualizar' : 'Agregar' }}</button>
+              </div>
+            </form>
+          </div>
+        </div>
       </div>
 
       <div class="products-grid" :class="inventoryStore.viewMode">
@@ -41,21 +74,21 @@
         />
       </div>
 
-      <div v-if="editingProduct" class="modal">
-        <div class="modal-content">
-          <h2>Editar Producto</h2>
-          <form @submit.prevent="handleUpdateProduct">
-            <input v-model="editingProduct.name" placeholder="Nombre" required />
-            <input v-model="editingProduct.description" placeholder="Descripción" />
-            <input v-model="editingProduct.price" type="number" step="0.01" placeholder="Precio" required />
-            <input v-model="editingProduct.quantity" type="number" placeholder="Cantidad" required />
-            <input v-model="editingProduct.minStock" type="number" placeholder="Stock mínimo" />
-            <input v-model="editingProduct.image" type="url" placeholder="URL de la imagen (opcional)" />
-            <div class="modal-actions">
-              <button type="submit">Guardar</button>
-              <button type="button" @click="editingProduct = null">Cancelar</button>
+      <div v-if="deleteConfirm" class="modal fade show d-block" tabindex="-1" @click.self="deleteConfirm = null">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">¿Eliminar Producto?</h5>
+              <button type="button" class="btn-close" @click="deleteConfirm = null"></button>
             </div>
-          </form>
+            <div class="modal-body">
+              <p>¿Estás seguro de eliminar "{{ deleteConfirm.name }}"?</p>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary" @click="deleteConfirm = null">Cancelar</button>
+              <button class="btn btn-danger" @click="confirmDelete">Eliminar</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -71,7 +104,9 @@ import AlertBadge from '@/components/AlertBadge.vue'
 
 const inventoryStore = useInventoryStore()
 
-const newProduct = ref({
+const showModal = ref(false)
+const deleteConfirm = ref(null)
+const formData = ref({
   name: '',
   description: '',
   price: '',
@@ -83,33 +118,48 @@ const newProduct = ref({
 const editingProduct = ref(null)
 const error = ref('')
 
-const handleAddProduct = () => {
+const openAddModal = () => {
+  editingProduct.value = null
+  formData.value = { name: '', description: '', price: '', quantity: '', minStock: 5, image: '' }
   error.value = ''
-  try {
-    inventoryStore.addProduct(newProduct.value)
-    newProduct.value = { name: '', description: '', price: '', quantity: '', minStock: 5, image: '' }
-  } catch (e) {
-    error.value = e.message
-  }
+  showModal.value = true
 }
 
 const openEditModal = (product) => {
-  editingProduct.value = { ...product }
+  editingProduct.value = product
+  formData.value = { ...product }
+  error.value = ''
+  showModal.value = true
 }
 
-const handleUpdateProduct = () => {
+const closeModal = () => {
+  showModal.value = false
+  editingProduct.value = null
+  formData.value = { name: '', description: '', price: '', quantity: '', minStock: 5, image: '' }
+  error.value = ''
+}
+
+const handleSubmit = () => {
+  error.value = ''
   try {
-    inventoryStore.updateProduct(editingProduct.value.id, editingProduct.value)
-    editingProduct.value = null
+    if (editingProduct.value) {
+      inventoryStore.updateProduct(editingProduct.value.id, formData.value)
+    } else {
+      inventoryStore.addProduct(formData.value)
+    }
+    closeModal()
   } catch (e) {
     error.value = e.message
   }
 }
 
-const handleDeleteProduct = (id) => {
-  if (confirm('¿Estás seguro de eliminar este producto?')) {
-    inventoryStore.deleteProduct(id)
-  }
+const handleDeleteProduct = (product) => {
+  deleteConfirm.value = product
+}
+
+const confirmDelete = () => {
+  inventoryStore.deleteProduct(deleteConfirm.value.id)
+  deleteConfirm.value = null
 }
 </script>
 
@@ -118,11 +168,35 @@ const handleDeleteProduct = (id) => {
   padding: 2rem;
 }
 
+.inventory-view h1, .inventory-view h2 {
+  color: var(--text-primary);
+}
+
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.header-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.btn-add {
+  padding: 0.75rem 1.5rem;
+  background: var(--success);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+  white-space: nowrap;
 }
 
 .view-controls {
@@ -133,40 +207,58 @@ const handleDeleteProduct = (id) => {
 
 .view-controls label {
   font-weight: 500;
+  color: var(--text-primary);
 }
 
 .view-controls select {
   padding: 0.5rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 4px;
-  background: white;
+  background: var(--bg-primary);
+  color: var(--text-primary);
   cursor: pointer;
 }
 
 .add-product {
-  background: white;
+  background: var(--bg-primary);
   padding: 1.5rem;
   border-radius: 8px;
   margin: 1rem 0;
+  box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
 }
 
 form {
-  display: flex;
   gap: 0.5rem;
-  flex-wrap: wrap;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+  width: 100%;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+  font-weight: 500;
 }
 
 input {
   padding: 0.5rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 4px;
   flex: 1;
   min-width: 150px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+input::placeholder {
+  color: var(--text-secondary);
 }
 
 button {
   padding: 0.5rem 1rem;
-  background: #28a745;
   color: white;
   border: none;
   border-radius: 4px;
@@ -192,37 +284,44 @@ button {
 }
 
 .modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
   background: rgba(0,0,0,0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 2000;
 }
 
 .modal-content {
-  background: white;
-  padding: 2rem;
-  border-radius: 8px;
-  width: 90%;
-  max-width: 500px;
-  max-height: 90vh;
-  overflow-y: auto;
+  background: var(--bg-primary);
+  color: var(--text-primary);
 }
 
-.modal-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1rem;
+.modal-header {
+  border-bottom-color: var(--border);
 }
 
-.error {
-  color: #dc3545;
-  margin-top: 0.5rem;
+.modal-footer {
+  border-top-color: var(--border);
+}
+
+.modal-title {
+  color: var(--text-primary);
+}
+
+.form-label {
+  color: var(--text-primary);
+}
+
+.form-control {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.form-control:focus {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border-color: var(--primary);
+}
+
+.modal-body p {
+  color: var(--text-primary);
 }
 
 @media (max-width: 768px) {

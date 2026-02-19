@@ -38,17 +38,18 @@ defineEmits(['edit', 'delete'])
 
 <style scoped>
 .product-card {
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 1rem;
-  background: white;
+  background: var(--bg-primary);
   display: flex;
   flex-direction: column;
+  box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
 }
 
 .product-card.low-stock {
-  border-color: #ffc107;
-  background: #fff9e6;
+  border-color: var(--warning);
+  background: var(--bg-secondary);
 }
 
 .product-image {
@@ -63,17 +64,22 @@ defineEmits(['edit', 'delete'])
   flex: 1;
 }
 
+.product-content h3 {
+  color: var(--text-primary);
+}
+
 .description {
-  color: #666;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
 .product-info {
   margin: 1rem 0;
+  color: var(--text-primary);
 }
 
 .alert {
-  color: #ff9800;
+  color: var(--warning);
   font-weight: bold;
 }
 
@@ -90,12 +96,12 @@ button {
 }
 
 .btn-edit {
-  background: #007bff;
+  background: var(--accent);
   color: white;
 }
 
 .btn-delete {
-  background: #dc3545;
+  background: var(--danger);
   color: white;
 }
 

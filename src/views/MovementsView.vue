@@ -102,12 +102,21 @@ const filteredMovements = computed(() => {
   padding: 2rem;
 }
 
+.movements-view h1, .movements-view h2, .movements-view h3 {
+  color: var(--text-primary);
+}
+
 .balance-card {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--accent);
   color: white;
   padding: 2rem;
-  border-radius: 8px;
+  border-radius: 12px;
   margin-bottom: 2rem;
+  box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+}
+
+.balance-card h2 {
+  color: white;
 }
 
 .balance-details {
@@ -126,10 +135,11 @@ const filteredMovements = computed(() => {
 }
 
 .add-movement {
-  background: white;
+  background: var(--bg-primary);
   padding: 1.5rem;
   border-radius: 8px;
   margin-bottom: 2rem;
+  box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
 }
 
 form {
@@ -140,23 +150,30 @@ form {
 
 select, input {
   padding: 0.5rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 4px;
   flex: 1;
   min-width: 150px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+select::placeholder, input::placeholder {
+  color: var(--text-secondary);
 }
 
 button {
   padding: 0.5rem 1rem;
-  background: #007bff;
+  background: var(--accent);
   color: white;
   border: none;
   border-radius: 4px;
   cursor: pointer;
+  font-weight: 600;
 }
 
 .filters {
-  background: white;
+  background: var(--bg-primary);
   padding: 1rem;
   border-radius: 8px;
   margin-bottom: 1rem;
@@ -164,6 +181,7 @@ button {
   gap: 1rem;
   align-items: center;
   flex-wrap: wrap;
+  box-shadow: 2px 2px 4px var(--shadow-dark), -2px -2px 4px var(--shadow-light);
 }
 
 .filters h3 {
@@ -171,13 +189,14 @@ button {
 }
 
 .movements-list {
-  background: white;
+  background: var(--bg-primary);
   padding: 1rem;
   border-radius: 8px;
+  box-shadow: 2px 2px 4px var(--shadow-dark), -2px -2px 4px var(--shadow-light);
 }
 
 .error {
-  color: #dc3545;
+  color: var(--danger);
   margin-top: 0.5rem;
 }
 

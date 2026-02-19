@@ -56,14 +56,15 @@ watch(() => props.data, () => {
 
 <style scoped>
 .chart-widget {
-  background: white;
+  background: var(--bg-primary);
   padding: 1.5rem;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
 }
 
 h3 {
   margin-top: 0;
   margin-bottom: 1rem;
+  color: var(--text-primary);
 }
 </style>

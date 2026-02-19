@@ -52,14 +52,20 @@ const updateQuantity = () => {
   justify-content: space-between;
   align-items: center;
   padding: 1rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 4px;
   margin-bottom: 0.5rem;
-  background: white;
+  background: var(--bg-primary);
+  box-shadow: 2px 2px 4px var(--shadow-dark), -2px -2px 4px var(--shadow-light);
 }
 
 .item-info h4 {
   margin: 0 0 0.5rem 0;
+  color: var(--text-primary);
+}
+
+.item-info p {
+  color: var(--text-secondary);
 }
 
 .item-controls {
@@ -68,20 +74,26 @@ const updateQuantity = () => {
   align-items: center;
 }
 
+.item-controls span {
+  color: var(--text-primary);
+}
+
 input {
   width: 60px;
   padding: 0.25rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 4px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 .subtotal {
   font-weight: bold;
-  color: #28a745;
+  color: var(--success);
 }
 
 .btn-remove {
-  background: #dc3545;
+  background: var(--danger);
   color: white;
   border: none;
   border-radius: 50%;

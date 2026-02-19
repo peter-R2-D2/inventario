@@ -4,23 +4,24 @@
     <h1>Reportes</h1>
 
     <div class="report-generator">
-      <h2>Generar Reporte</h2>
+      <h2>Seleccionar Período</h2>
       <div class="controls">
-        <select v-model="selectedPeriod">
+        <select v-model="selectedPeriod" @change="handlePeriodChange">
           <option value="day">Día</option>
           <option value="week">Semana</option>
           <option value="month">Mes</option>
         </select>
-        <select v-model="selectedFormat">
-          <option value="pdf">PDF</option>
-          <option value="excel">Excel</option>
-        </select>
-        <button @click="handleGenerateReport">Generar y Descargar</button>
       </div>
     </div>
 
     <div v-if="currentReport" class="report-preview">
-      <h2>Vista Previa del Reporte</h2>
+      <div class="report-header">
+        <h2>Vista Previa del Reporte</h2>
+        <div class="download-buttons">
+          <button @click="downloadPDF" class="btn-pdf">📄 Descargar PDF</button>
+          <button @click="downloadExcel" class="btn-excel">📊 Descargar Excel</button>
+        </div>
+      </div>
       <div class="report-summary">
         <h3>{{ currentReport.title }}</h3>
         <p><strong>Período:</strong> {{ currentReport.period }}</p>
@@ -35,18 +36,27 @@
           <thead>
             <tr>
               <th>Fecha</th>
-              <th>ID</th>
-              <th>Items</th>
+              <th>ID Venta</th>
+              <th>Productos</th>
               <th>Total</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="sale in currentReport.sales" :key="sale.id">
-              <td>{{ new Date(sale.date).toLocaleString() }}</td>
-              <td>{{ sale.id }}</td>
-              <td>{{ sale.items.length }}</td>
-              <td>${{ sale.total.toFixed(2) }}</td>
-            </tr>
+            <template v-for="sale in currentReport.sales" :key="sale.id">
+              <tr class="sale-row">
+                <td>{{ new Date(sale.date).toLocaleString() }}</td>
+                <td>{{ sale.id }}</td>
+                <td>{{ sale.items.length }} producto(s)</td>
+                <td>${{ sale.total.toFixed(2) }}</td>
+              </tr>
+              <tr v-for="item in sale.items" :key="item.productId" class="item-row">
+                <td colspan="2" class="item-detail">
+                  <span class="item-id">ID: {{ item.productId }}</span> - {{ item.name }}
+                </td>
+                <td>Cantidad: {{ item.quantity }}</td>
+                <td>${{ (item.price * item.quantity).toFixed(2) }}</td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -56,24 +66,29 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useReportsStore } from '@/stores/reportsStore'
 import Layout from '@/components/Layout.vue'
 
 const reportsStore = useReportsStore()
 
 const selectedPeriod = ref('day')
-const selectedFormat = ref('pdf')
 const currentReport = ref(null)
 
-const handleGenerateReport = () => {
+onMounted(() => {
+  currentReport.value = reportsStore.generateReport('day')
+})
+
+const handlePeriodChange = () => {
   currentReport.value = reportsStore.generateReport(selectedPeriod.value)
-  
-  if (selectedFormat.value === 'pdf') {
-    reportsStore.exportToPDF(currentReport.value)
-  } else {
-    reportsStore.exportToExcel(currentReport.value)
-  }
+}
+
+const downloadPDF = () => {
+  reportsStore.exportToPDF(currentReport.value)
+}
+
+const downloadExcel = () => {
+  reportsStore.exportToExcel(currentReport.value)
 }
 </script>
 
@@ -82,11 +97,16 @@ const handleGenerateReport = () => {
   padding: 2rem;
 }
 
+.reports-view h1, .reports-view h2, .reports-view h3 {
+  color: var(--text-primary);
+}
+
 .report-generator {
-  background: white;
+  background: var(--bg-primary);
   padding: 1.5rem;
   border-radius: 8px;
   margin-bottom: 2rem;
+  box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
 }
 
 .controls {
@@ -98,32 +118,73 @@ const handleGenerateReport = () => {
 
 select {
   padding: 0.5rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 4px;
   flex: 1;
   min-width: 150px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 button {
   padding: 0.5rem 1.5rem;
-  background: #007bff;
+  background: var(--accent);
   color: white;
   border: none;
   border-radius: 4px;
   cursor: pointer;
+  font-weight: 600;
 }
 
 .report-preview {
-  background: white;
+  background: var(--bg-primary);
   padding: 1.5rem;
   border-radius: 8px;
+  box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+}
+
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.download-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-pdf, .btn-excel {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-pdf {
+  background: var(--danger);
+  color: white;
+}
+
+.btn-excel {
+  background: var(--success);
+  color: white;
 }
 
 .report-summary {
-  background: #f8f9fa;
+  background: var(--bg-secondary);
   padding: 1rem;
   border-radius: 4px;
   margin-bottom: 1rem;
+}
+
+.report-summary p {
+  color: var(--text-primary);
+  margin: 0.5rem 0;
 }
 
 .sales-table {
@@ -140,16 +201,36 @@ table {
 th, td {
   padding: 0.75rem;
   text-align: left;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
 }
 
 th {
-  background: #f8f9fa;
+  background: var(--bg-secondary);
   font-weight: bold;
 }
 
 tr:hover {
-  background: #f8f9fa;
+  background: var(--bg-secondary);
+}
+
+.sale-row {
+  font-weight: bold;
+  background: var(--bg-secondary);
+}
+
+.item-row {
+  font-size: 0.9rem;
+  background: var(--bg-primary);
+}
+
+.item-detail {
+  padding-left: 2rem !important;
+}
+
+.item-id {
+  color: var(--text-secondary);
+  font-weight: bold;
 }
 
 @media (max-width: 768px) {

@@ -51,16 +51,22 @@ const handleLogin = async () => {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: #f5f5f5;
+  background: var(--bg-primary);
 }
 
 .login-card {
-  background: white;
+  background: var(--bg-primary);
   padding: 2rem;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  border-radius: 12px;
+  box-shadow: 10px 10px 20px var(--shadow-dark), -10px -10px 20px var(--shadow-light);
   width: 100%;
   max-width: 400px;
+}
+
+.login-card h1 {
+  color: var(--text-primary);
+  text-align: center;
+  margin-bottom: 2rem;
 }
 
 .form-group {
@@ -71,23 +77,38 @@ label {
   display: block;
   margin-bottom: 0.5rem;
   font-weight: 500;
+  color: var(--text-primary);
 }
 
 input {
   width: 100%;
-  padding: 0.5rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+}
+
+input::placeholder {
+  color: var(--text-secondary);
 }
 
 button {
   width: 100%;
   padding: 0.75rem;
-  background: #007bff;
+  background: var(--accent);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
   cursor: pointer;
+  margin-top: 1rem;
+  box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+  font-weight: 600;
+}
+
+button:hover {
+  box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
 }
 
 button:disabled {
@@ -96,7 +117,8 @@ button:disabled {
 }
 
 .error {
-  color: #dc3545;
+  color: var(--danger);
   margin-top: 1rem;
+  text-align: center;
 }
 </style>

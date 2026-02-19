@@ -4,17 +4,42 @@
     <div class="pos-container">
       <div class="products-section">
         <h2>Productos Disponibles</h2>
-        <div class="products-list">
-          <div
-            v-for="product in inventoryStore.allProducts"
-            :key="product.id"
-            class="product-item"
-            @click="addToCart(product)"
-          >
-            <h4>{{ product.name }}</h4>
-            <p>${{ product.price.toFixed(2) }}</p>
-            <p class="stock">Stock: {{ product.quantity }}</p>
-          </div>
+        <div class="search-box">
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="Buscar por nombre o ID..."
+            class="search-input"
+          />
+        </div>
+        <div class="products-table-container">
+          <table class="products-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="product in filteredProducts"
+                :key="product.id"
+                @click="addToCart(product)"
+                class="product-row"
+              >
+                <td>{{ product.id }}</td>
+                <td>{{ product.name }}</td>
+                <td>${{ product.price.toFixed(2) }}</td>
+                <td>{{ product.quantity }}</td>
+                <td>
+                  <button @click.stop="addToCart(product)" class="btn-add-cart">+</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -54,22 +79,31 @@
       </div>
     </div>
 
-    <div v-if="receipt" class="modal">
-      <div class="modal-content">
-        <h2>Comprobante de Venta</h2>
-        <div class="receipt">
-          <p><strong>ID:</strong> {{ receipt.id }}</p>
-          <p><strong>Fecha:</strong> {{ new Date(receipt.date).toLocaleString() }}</p>
-          <hr>
-          <div v-for="item in receipt.items" :key="item.productId">
-            <p>{{ item.name }} x{{ item.quantity }} - ${{ (item.price * item.quantity).toFixed(2) }}</p>
+    <div v-if="receipt" class="modal fade show d-block" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Comprobante de Venta</h5>
+            <button type="button" class="btn-close" @click="receipt = null"></button>
           </div>
-          <hr>
-          <p><strong>Total:</strong> ${{ receipt.total.toFixed(2) }}</p>
-          <p><strong>Pago:</strong> ${{ receipt.payment.toFixed(2) }}</p>
-          <p><strong>Cambio:</strong> ${{ receipt.change.toFixed(2) }}</p>
+          <div class="modal-body">
+            <div class="receipt">
+              <p><strong>ID:</strong> {{ receipt.id }}</p>
+              <p><strong>Fecha:</strong> {{ new Date(receipt.date).toLocaleString() }}</p>
+              <hr>
+              <div v-for="item in receipt.items" :key="item.productId">
+                <p>{{ item.name }} x{{ item.quantity }} - ${{ (item.price * item.quantity).toFixed(2) }}</p>
+              </div>
+              <hr>
+              <p><strong>Total:</strong> ${{ receipt.total.toFixed(2) }}</p>
+              <p><strong>Pago:</strong> ${{ receipt.payment.toFixed(2) }}</p>
+              <p><strong>Cambio:</strong> ${{ receipt.change.toFixed(2) }}</p>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary" @click="receipt = null">Cerrar</button>
+          </div>
         </div>
-        <button @click="receipt = null">Cerrar</button>
       </div>
     </div>
     </div>
@@ -77,7 +111,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useInventoryStore } from '@/stores/inventoryStore'
 import { useSalesStore } from '@/stores/salesStore'
 import Layout from '@/components/Layout.vue'
@@ -90,6 +124,17 @@ const paymentAmount = ref(0)
 const error = ref('')
 const success = ref('')
 const receipt = ref(null)
+const searchQuery = ref('')
+
+const filteredProducts = computed(() => {
+  if (!searchQuery.value) return inventoryStore.allProducts
+  
+  const query = searchQuery.value.toLowerCase()
+  return inventoryStore.allProducts.filter(product => 
+    product.name.toLowerCase().includes(query) ||
+    product.id.toString().includes(query)
+  )
+})
 
 const addToCart = (product) => {
   error.value = ''
@@ -141,6 +186,10 @@ const cancelSale = () => {
   padding: 2rem;
 }
 
+.pos-view h2 {
+  color: var(--text-primary);
+}
+
 .pos-container {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -148,48 +197,96 @@ const cancelSale = () => {
 }
 
 .products-section, .cart-section {
-  background: white;
+  background: var(--bg-primary);
   padding: 1.5rem;
   border-radius: 8px;
+  box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
 }
 
-.products-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 1rem;
+.search-box {
+  margin-bottom: 1rem;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 1rem;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: inset 2px 2px 4px var(--shadow-dark), inset -2px -2px 4px var(--shadow-light);
+}
+
+.search-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.products-table-container {
   max-height: 600px;
   overflow-y: auto;
 }
 
-.product-item {
-  border: 1px solid #ddd;
-  padding: 1rem;
+.products-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.products-table thead {
+  position: sticky;
+  top: 0;
+  background: var(--bg-secondary);
+  z-index: 10;
+}
+
+.products-table th,
+.products-table td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.products-table th {
+  font-weight: bold;
+}
+
+.product-row {
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.product-row:hover {
+  background: var(--bg-secondary);
+}
+
+.btn-add-cart {
+  padding: 0.25rem 0.75rem;
+  background: var(--success);
+  color: white;
+  border: none;
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.2s;
-}
-
-.product-item:hover {
-  background: #f0f0f0;
-  transform: translateY(-2px);
-}
-
-.stock {
-  color: #666;
-  font-size: 0.9rem;
+  font-weight: bold;
+  font-size: 1.2rem;
 }
 
 .empty-cart {
   text-align: center;
-  color: #999;
+  color: var(--text-secondary);
   padding: 2rem;
 }
 
 .cart-total {
   margin: 1rem 0;
   padding: 1rem;
-  background: #f8f9fa;
+  background: var(--bg-secondary);
   border-radius: 4px;
+}
+
+.cart-total h3 {
+  color: var(--text-primary);
+  margin: 0;
 }
 
 .payment-section {
@@ -200,9 +297,16 @@ const cancelSale = () => {
 
 input {
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: none;
   border-radius: 4px;
   font-size: 1rem;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: inset 2px 2px 4px var(--shadow-dark), inset -2px -2px 4px var(--shadow-light);
+}
+
+input::placeholder {
+  color: var(--text-secondary);
 }
 
 button {
@@ -211,60 +315,65 @@ button {
   border-radius: 4px;
   cursor: pointer;
   font-size: 1rem;
+  font-weight: 600;
 }
 
 .btn-complete {
-  background: #28a745;
+  background: var(--success);
   color: white;
 }
 
 .btn-cancel {
-  background: #6c757d;
+  background: var(--text-secondary);
   color: white;
 }
 
 .error {
-  color: #dc3545;
+  color: var(--danger);
   margin-top: 1rem;
 }
 
 .success {
-  color: #28a745;
+  color: var(--success);
   margin-top: 1rem;
 }
 
 .modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
   background: rgba(0,0,0,0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 2000;
 }
 
 .modal-content {
-  background: white;
-  padding: 2rem;
-  border-radius: 8px;
-  max-width: 500px;
-  width: 90%;
-  max-height: 90vh;
-  overflow-y: auto;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.modal-header {
+  border-bottom-color: var(--border);
+}
+
+.modal-footer {
+  border-top-color: var(--border);
+}
+
+.modal-title {
+  color: var(--text-primary);
 }
 
 .receipt {
-  margin: 1rem 0;
+  margin: 0;
   padding: 1rem;
-  background: #f8f9fa;
+  background: var(--bg-secondary);
   border-radius: 4px;
+}
+
+.receipt p {
+  color: var(--text-primary);
+  margin: 0.5rem 0;
 }
 
 .receipt hr {
   margin: 1rem 0;
+  border-color: var(--border);
 }
 
 @media (max-width: 1024px) {
@@ -272,7 +381,7 @@ button {
     grid-template-columns: 1fr;
   }
 
-  .products-list {
+  .products-table-container {
     max-height: 400px;
   }
 }
@@ -286,13 +395,14 @@ button {
     padding: 1rem;
   }
 
-  .products-list {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  .products-table-container {
     max-height: 300px;
   }
 
-  .product-item {
-    padding: 0.75rem;
+  .products-table th,
+  .products-table td {
+    padding: 0.5rem;
+    font-size: 0.9rem;
   }
 
   .modal-content {

@@ -26,18 +26,19 @@ defineProps({
   justify-content: space-between;
   align-items: center;
   padding: 1rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 4px;
   margin-bottom: 0.5rem;
-  background: white;
+  background: var(--bg-primary);
+  box-shadow: 2px 2px 4px var(--shadow-dark), -2px -2px 4px var(--shadow-light);
 }
 
 .movement-row.income {
-  border-left: 4px solid #28a745;
+  border-left: 4px solid var(--success);
 }
 
 .movement-row.expense {
-  border-left: 4px solid #dc3545;
+  border-left: 4px solid var(--danger);
 }
 
 .type-badge {
@@ -50,22 +51,25 @@ defineProps({
 }
 
 .income .type-badge {
-  background: #d4edda;
-  color: #155724;
+  background: var(--success);
+  color: white;
+  opacity: 0.8;
 }
 
 .expense .type-badge {
-  background: #f8d7da;
-  color: #721c24;
+  background: var(--danger);
+  color: white;
+  opacity: 0.8;
 }
 
 .description {
   margin: 0.5rem 0;
   font-weight: 500;
+  color: var(--text-primary);
 }
 
 .date {
-  color: #666;
+  color: var(--text-secondary);
   font-size: 0.9rem;
   margin: 0;
 }
@@ -76,10 +80,10 @@ defineProps({
 }
 
 .movement-amount.income {
-  color: #28a745;
+  color: var(--success);
 }
 
 .movement-amount.expense {
-  color: #dc3545;
+  color: var(--danger);
 }
 </style>
