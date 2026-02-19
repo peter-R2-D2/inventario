@@ -22,4 +22,12 @@ import SideBar from '@/components/SideBar.vue'
   min-height: 100vh;
   background: #f5f5f5;
 }
+
+@media (max-width: 768px) {
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+    padding-top: 60px;
+  }
+}
 </style>

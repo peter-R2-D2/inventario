@@ -173,7 +173,7 @@ const productsChartData = computed(() => {
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 1rem;
   margin-bottom: 2rem;
 }
@@ -183,12 +183,14 @@ const productsChartData = computed(() => {
   padding: 1.5rem;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  overflow-x: auto;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 1rem;
+  min-width: 500px;
 }
 
 th, td {
@@ -204,5 +206,23 @@ th {
 
 tr:hover {
   background: #f8f9fa;
+}
+
+@media (max-width: 768px) {
+  .dashboard-view {
+    padding: 1rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+  }
 }
 </style>

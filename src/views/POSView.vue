@@ -243,6 +243,7 @@ button {
   display: flex;
   justify-content: center;
   align-items: center;
+  z-index: 2000;
 }
 
 .modal-content {
@@ -251,6 +252,8 @@ button {
   border-radius: 8px;
   max-width: 500px;
   width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 
 .receipt {
@@ -262,5 +265,38 @@ button {
 
 .receipt hr {
   margin: 1rem 0;
+}
+
+@media (max-width: 1024px) {
+  .pos-container {
+    grid-template-columns: 1fr;
+  }
+
+  .products-list {
+    max-height: 400px;
+  }
+}
+
+@media (max-width: 768px) {
+  .pos-view {
+    padding: 1rem;
+  }
+
+  .products-section, .cart-section {
+    padding: 1rem;
+  }
+
+  .products-list {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    max-height: 300px;
+  }
+
+  .product-item {
+    padding: 0.75rem;
+  }
+
+  .modal-content {
+    padding: 1rem;
+  }
 }
 </style>

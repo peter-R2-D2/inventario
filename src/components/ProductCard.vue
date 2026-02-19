@@ -1,15 +1,18 @@
 <template>
-  <div class="product-card" :class="{ 'low-stock': product.quantity <= product.minStock }">
-    <h3>{{ product.name }}</h3>
-    <p class="description">{{ product.description }}</p>
-    <div class="product-info">
-      <p><strong>Precio:</strong> ${{ product.price.toFixed(2) }}</p>
-      <p><strong>Cantidad:</strong> {{ product.quantity }}</p>
-      <p v-if="product.quantity <= product.minStock" class="alert">⚠️ Stock bajo</p>
-    </div>
-    <div v-if="showActions" class="actions">
-      <button @click="$emit('edit', product)" class="btn-edit">Editar</button>
-      <button @click="$emit('delete', product.id)" class="btn-delete">Eliminar</button>
+  <div class="product-card" :class="{ 'low-stock': product.quantity <= product.minStock, 'list-view': viewMode === 'list', 'compact-view': viewMode === 'compact' }">
+    <img v-if="product.image" :src="product.image" :alt="product.name" class="product-image" />
+    <div class="product-content">
+      <h3>{{ product.name }}</h3>
+      <p class="description">{{ product.description }}</p>
+      <div class="product-info">
+        <p><strong>Precio:</strong> ${{ product.price.toFixed(2) }}</p>
+        <p><strong>Cantidad:</strong> {{ product.quantity }}</p>
+        <p v-if="product.quantity <= product.minStock" class="alert">⚠️ Stock bajo</p>
+      </div>
+      <div v-if="showActions" class="actions">
+        <button @click="$emit('edit', product)" class="btn-edit">Editar</button>
+        <button @click="$emit('delete', product.id)" class="btn-delete">Eliminar</button>
+      </div>
     </div>
   </div>
 </template>
@@ -23,6 +26,10 @@ defineProps({
   showActions: {
     type: Boolean,
     default: true
+  },
+  viewMode: {
+    type: String,
+    default: 'grid'
   }
 })
 
@@ -35,11 +42,25 @@ defineEmits(['edit', 'delete'])
   border-radius: 8px;
   padding: 1rem;
   background: white;
+  display: flex;
+  flex-direction: column;
 }
 
 .product-card.low-stock {
   border-color: #ffc107;
   background: #fff9e6;
+}
+
+.product-image {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+
+.product-content {
+  flex: 1;
 }
 
 .description {
@@ -76,5 +97,34 @@ button {
 .btn-delete {
   background: #dc3545;
   color: white;
+}
+
+/* List View */
+.product-card.list-view {
+  flex-direction: row;
+  gap: 1rem;
+}
+
+.product-card.list-view .product-image {
+  width: 100px;
+  height: 100px;
+  margin-bottom: 0;
+}
+
+/* Compact View */
+.product-card.compact-view {
+  padding: 0.5rem;
+}
+
+.product-card.compact-view .product-image {
+  height: 80px;
+}
+
+.product-card.compact-view h3 {
+  font-size: 0.9rem;
+}
+
+.product-card.compact-view .description {
+  font-size: 0.8rem;
 }
 </style>

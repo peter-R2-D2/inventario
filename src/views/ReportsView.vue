@@ -93,6 +93,7 @@ const handleGenerateReport = () => {
   display: flex;
   gap: 1rem;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 select {
@@ -100,6 +101,7 @@ select {
   border: 1px solid #ddd;
   border-radius: 4px;
   flex: 1;
+  min-width: 150px;
 }
 
 button {
@@ -126,11 +128,13 @@ button {
 
 .sales-table {
   margin-top: 1rem;
+  overflow-x: auto;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
+  min-width: 500px;
 }
 
 th, td {
@@ -146,5 +150,31 @@ th {
 
 tr:hover {
   background: #f8f9fa;
+}
+
+@media (max-width: 768px) {
+  .reports-view {
+    padding: 1rem;
+  }
+
+  .report-generator {
+    padding: 1rem;
+  }
+
+  .controls {
+    flex-direction: column;
+  }
+
+  select {
+    width: 100%;
+  }
+
+  button {
+    width: 100%;
+  }
+
+  .report-preview {
+    padding: 1rem;
+  }
 }
 </style>

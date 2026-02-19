@@ -38,6 +38,65 @@ export const useMovementsStore = defineStore('movements', {
   },
 
   actions: {
+    initializeSampleMovements() {
+      if (this.movements.length === 0) {
+        const now = new Date()
+        const sampleMovements = [
+          {
+            id: '2001',
+            type: 'income',
+            amount: 5000.00,
+            description: 'Venta de productos del día',
+            date: new Date(now.getTime() - 1 * 60 * 60 * 1000).toISOString()
+          },
+          {
+            id: '2002',
+            type: 'expense',
+            amount: 1200.00,
+            description: 'Compra de mercadería',
+            date: new Date(now.getTime() - 3 * 60 * 60 * 1000).toISOString()
+          },
+          {
+            id: '2003',
+            type: 'income',
+            amount: 3500.00,
+            description: 'Ventas de la mañana',
+            date: new Date(now.getTime() - 5 * 60 * 60 * 1000).toISOString()
+          },
+          {
+            id: '2004',
+            type: 'expense',
+            amount: 800.00,
+            description: 'Pago de servicios (luz, agua)',
+            date: new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000).toISOString()
+          },
+          {
+            id: '2005',
+            type: 'expense',
+            amount: 450.00,
+            description: 'Mantenimiento de equipo',
+            date: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString()
+          },
+          {
+            id: '2006',
+            type: 'income',
+            amount: 4200.00,
+            description: 'Ventas del fin de semana',
+            date: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000).toISOString()
+          },
+          {
+            id: '2007',
+            type: 'expense',
+            amount: 2500.00,
+            description: 'Compra de inventario',
+            date: new Date(now.getTime() - 4 * 24 * 60 * 60 * 1000).toISOString()
+          }
+        ]
+        this.movements = sampleMovements
+        storage.save('movements', this.movements)
+      }
+    },
+
     addMovement(movement) {
       if (!validators.required(movement.type)) {
         throw new Error('El tipo es requerido')

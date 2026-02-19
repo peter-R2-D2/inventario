@@ -1,7 +1,17 @@
 <template>
   <Layout>
     <div class="inventory-view">
-      <h1>Inventario</h1>
+      <div class="header">
+        <h1>Inventario</h1>
+        <div class="view-controls">
+          <label>Vista:</label>
+          <select v-model="inventoryStore.viewMode" @change="inventoryStore.setViewMode(inventoryStore.viewMode)">
+            <option value="grid">🟦 Grid</option>
+            <option value="list">☰ Lista</option>
+            <option value="compact">🟨 Compacto</option>
+          </select>
+        </div>
+      </div>
       
       <AlertBadge :count="inventoryStore.lowStockCount" />
 
@@ -13,17 +23,19 @@
           <input v-model="newProduct.price" type="number" step="0.01" placeholder="Precio" required />
           <input v-model="newProduct.quantity" type="number" placeholder="Cantidad" required />
           <input v-model="newProduct.minStock" type="number" placeholder="Stock mínimo" />
+          <input v-model="newProduct.image" type="url" placeholder="URL de imagen (opcional)" />
           <button type="submit">Agregar</button>
         </form>
         <p v-if="error" class="error">{{ error }}</p>
       </div>
 
-      <div class="products-grid">
+      <div class="products-grid" :class="inventoryStore.viewMode">
         <ProductCard
           v-for="product in inventoryStore.allProducts"
           :key="product.id"
           :product="product"
           :show-actions="true"
+          :view-mode="inventoryStore.viewMode"
           @edit="openEditModal"
           @delete="handleDeleteProduct"
         />
@@ -38,6 +50,7 @@
             <input v-model="editingProduct.price" type="number" step="0.01" placeholder="Precio" required />
             <input v-model="editingProduct.quantity" type="number" placeholder="Cantidad" required />
             <input v-model="editingProduct.minStock" type="number" placeholder="Stock mínimo" />
+            <input v-model="editingProduct.image" type="url" placeholder="URL de la imagen (opcional)" />
             <div class="modal-actions">
               <button type="submit">Guardar</button>
               <button type="button" @click="editingProduct = null">Cancelar</button>
@@ -63,7 +76,8 @@ const newProduct = ref({
   description: '',
   price: '',
   quantity: '',
-  minStock: 5
+  minStock: 5,
+  image: ''
 })
 
 const editingProduct = ref(null)
@@ -73,7 +87,7 @@ const handleAddProduct = () => {
   error.value = ''
   try {
     inventoryStore.addProduct(newProduct.value)
-    newProduct.value = { name: '', description: '', price: '', quantity: '', minStock: 5 }
+    newProduct.value = { name: '', description: '', price: '', quantity: '', minStock: 5, image: '' }
   } catch (e) {
     error.value = e.message
   }
@@ -102,6 +116,31 @@ const handleDeleteProduct = (id) => {
 <style scoped>
 .inventory-view {
   padding: 2rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.view-controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.view-controls label {
+  font-weight: 500;
+}
+
+.view-controls select {
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
 }
 
 .add-product {
@@ -136,9 +175,20 @@ button {
 
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1rem;
   margin-top: 1rem;
+}
+
+.products-grid.grid {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+.products-grid.list {
+  grid-template-columns: 1fr;
+}
+
+.products-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
 
 .modal {
@@ -151,6 +201,7 @@ button {
   display: flex;
   justify-content: center;
   align-items: center;
+  z-index: 2000;
 }
 
 .modal-content {
@@ -159,6 +210,8 @@ button {
   border-radius: 8px;
   width: 90%;
   max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 
 .modal-actions {
@@ -170,5 +223,38 @@ button {
 .error {
   color: #dc3545;
   margin-top: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .inventory-view {
+    padding: 1rem;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .view-controls {
+    justify-content: center;
+  }
+
+  .add-product {
+    padding: 1rem;
+  }
+
+  .products-grid.grid,
+  .products-grid.compact {
+    grid-template-columns: 1fr;
+  }
+
+  input {
+    min-width: 100%;
+  }
+
+  .modal-content {
+    padding: 1rem;
+  }
 }
 </style>

@@ -114,6 +114,7 @@ const filteredMovements = computed(() => {
   display: flex;
   gap: 2rem;
   margin-top: 1rem;
+  flex-wrap: wrap;
 }
 
 .balance-details .income {
@@ -162,6 +163,7 @@ button {
   display: flex;
   gap: 1rem;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .filters h3 {
@@ -177,5 +179,37 @@ button {
 .error {
   color: #dc3545;
   margin-top: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .movements-view {
+    padding: 1rem;
+  }
+
+  .balance-card {
+    padding: 1rem;
+  }
+
+  .balance-details {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .add-movement {
+    padding: 1rem;
+  }
+
+  select, input {
+    min-width: 100%;
+  }
+
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters h3 {
+    width: 100%;
+  }
 }
 </style>

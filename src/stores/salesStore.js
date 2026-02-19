@@ -36,6 +36,70 @@ export const useSalesStore = defineStore('sales', {
   },
 
   actions: {
+    initializeSampleSales() {
+      if (this.sales.length === 0) {
+        const now = new Date()
+        const sampleSales = [
+          {
+            id: '1001',
+            items: [
+              { productId: '1', name: 'Coca-Cola 600ml', price: 15.50, quantity: 2 },
+              { productId: '2', name: 'Sabritas Original', price: 18.00, quantity: 1 }
+            ],
+            total: 49.00,
+            payment: 50.00,
+            change: 1.00,
+            date: new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString()
+          },
+          {
+            id: '1002',
+            items: [
+              { productId: '3', name: 'Pan Bimbo Blanco', price: 42.00, quantity: 1 },
+              { productId: '4', name: 'Leche Lala 1L', price: 24.50, quantity: 2 }
+            ],
+            total: 91.00,
+            payment: 100.00,
+            change: 9.00,
+            date: new Date(now.getTime() - 4 * 60 * 60 * 1000).toISOString()
+          },
+          {
+            id: '1003',
+            items: [
+              { productId: '5', name: 'Huevos San Juan', price: 38.00, quantity: 1 },
+              { productId: '1', name: 'Coca-Cola 600ml', price: 15.50, quantity: 3 }
+            ],
+            total: 84.50,
+            payment: 100.00,
+            change: 15.50,
+            date: new Date(now.getTime() - 6 * 60 * 60 * 1000).toISOString()
+          },
+          {
+            id: '1004',
+            items: [
+              { productId: '2', name: 'Sabritas Original', price: 18.00, quantity: 3 }
+            ],
+            total: 54.00,
+            payment: 100.00,
+            change: 46.00,
+            date: new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000).toISOString()
+          },
+          {
+            id: '1005',
+            items: [
+              { productId: '3', name: 'Pan Bimbo Blanco', price: 42.00, quantity: 2 },
+              { productId: '4', name: 'Leche Lala 1L', price: 24.50, quantity: 1 }
+            ],
+            total: 108.50,
+            payment: 150.00,
+            change: 41.50,
+            date: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000).toISOString()
+          }
+        ]
+        this.sales = sampleSales
+        storage.save('sales', this.sales)
+      }
+    },
+
     addItemToSale(product, quantity = 1) {
       const inventoryStore = useInventoryStore()
       const inventoryProduct = inventoryStore.getProduct(product.id)
